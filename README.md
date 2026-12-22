@@ -79,6 +79,8 @@ The [results](results) directory contains lists for these languages:
   Short passages next to a list may also be lost.
 - The tool tries to skip short notes in square brackets that templates print, such as "[citation needed]".
   This can also remove pronunciation guides and occasional remarks by the author.
+- The tool tries to skip links to Wikidata that templates print at the end of articles, such as "Datos: Q42".
+  This can also remove a short passage after the links.
 - The tool tries to skip notices that templates repeat in many articles, such as "You can help Wikipedia by adding to it".
   Some notices remain, and sentences that a template prints in many articles may be lost.
 - Words are split by the Unicode rules for the language, including languages without spaces, such as Chinese and Japanese.

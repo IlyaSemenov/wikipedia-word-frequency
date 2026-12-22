@@ -6,12 +6,12 @@ import { useTemporaryDirectory, writeDump } from "./testing"
 const directory = useTemporaryDirectory()
 
 describe("countFile", () => {
-  it("skips footnotes, bracketed notes, and template notices", async () => {
+  it("skips footnotes, bracketed notes, links to Wikidata, and template notices", async () => {
     const page = {
       namespace: 0,
       page_type: "primary",
       language: "en",
-      text: "A city.[citation needed ] You can help Wikipedia by adding to it. History of the town",
+      text: "A city.[citation needed ] You can help Wikipedia by adding to it. Data: Q42 History of the town",
       source_text: "A city.<ref>History of the town</ref>{{cn}} {{stub}}",
     }
     const path = await writeDump(directory.join("dump.bz2"), Array<object>(9).fill(page))
@@ -22,6 +22,7 @@ describe("countFile", () => {
     expect(articles.get("help")).toBe(4)
     expect(articles.has("history")).toBe(false)
     expect(articles.has("citation")).toBe(false)
+    expect(articles.has("data")).toBe(false)
   })
 
   it("recognizes a template notice that bracketed notes interrupt", async () => {
