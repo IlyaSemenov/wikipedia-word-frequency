@@ -1,6 +1,6 @@
 import { describe, expect, it } from "bun:test"
 
-import { FrequencyCounter } from "../src/frequency"
+import { FrequencyCounter } from "./frequency"
 
 describe("FrequencyCounter", () => {
   it("counts word occurrences and distinct articles, most frequent words first", () => {

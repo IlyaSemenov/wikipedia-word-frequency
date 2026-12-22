@@ -1,6 +1,6 @@
 import { describe, expect, it } from "bun:test"
 
-import { removeFootnotes } from "../src/footnotes"
+import { removeFootnotes } from "./footnotes"
 
 describe("removeFootnotes", () => {
   it("removes the list of footnotes at the end", () => {

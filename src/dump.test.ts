@@ -1,28 +1,10 @@
-import { afterAll, afterEach, beforeAll, describe, expect, it, spyOn } from "bun:test"
-import { mkdtemp, rm } from "node:fs/promises"
-import { tmpdir } from "node:os"
+import { afterEach, describe, expect, it, spyOn } from "bun:test"
 import { join } from "node:path"
 
-import { countWords } from "../src/count"
-import { type Article, downloadDump, findLatestDate, readArticles } from "../src/dump"
+import { type Article, downloadDump, findLatestDate, readArticles } from "./dump"
+import { useTemporaryDirectory, writeDump } from "./testing"
 
-let directory: string
-
-beforeAll(async () => {
-  directory = await mkdtemp(join(tmpdir(), "wordfreq-"))
-})
-
-afterAll(async () => {
-  await rm(directory, { recursive: true })
-})
-
-async function writeDump(name: string, pages: object[], keepBytes?: number): Promise<string> {
-  const json = pages.map((page) => `${JSON.stringify(page)}\n`).join("")
-  const compressed = await new Response(Bun.spawn(["bzip2", "-c"], { stdin: new Blob([json]) }).stdout).bytes()
-  const path = join(directory, name)
-  await Bun.write(path, compressed.slice(0, keepBytes))
-  return path
-}
+const directory = useTemporaryDirectory()
 
 /** Serve the responses by the end of the URL; any other URL is missing. */
 function mockFetch(responses: Record<string, () => Response>) {
@@ -69,7 +51,7 @@ describe("downloadDump", () => {
   const complete = { ...files, _SUCCESS: () => new Response() }
 
   it("downloads all files and reuses them later", async () => {
-    const target = join(directory, "complete")
+    const target = directory.join("complete")
     const paths = [join(target, "testwiki-0.json.bz2"), join(target, "testwiki-1.json.bz2")]
     const fetchMock = mockFetch(complete)
     expect(await downloadDump("testwiki", "20260101", target)).toEqual(paths)
@@ -82,11 +64,11 @@ describe("downloadDump", () => {
 
   it("fails on a dump that is not complete", async () => {
     mockFetch(files)
-    await expect(downloadDump("testwiki", "20260101", join(directory, "unfinished"))).rejects.toThrow("incomplete")
+    await expect(downloadDump("testwiki", "20260101", directory.join("unfinished"))).rejects.toThrow("incomplete")
   })
 
   it("downloads an incomplete file again on the next run", async () => {
-    const target = join(directory, "partial")
+    const target = directory.join("partial")
     mockFetch({ ...complete, "testwiki-0.json.bz2": () => new Response("ze", { headers: { "content-length": "4" } }) })
     await expect(downloadDump("testwiki", "20260101", target)).rejects.toThrow("Incomplete download")
 
@@ -101,7 +83,7 @@ describe("readArticles", () => {
   const page = { namespace: 0, page_type: "primary", language: "en", text: "Prose", source_text: "'''Prose'''" }
 
   it("returns articles and skips other pages", async () => {
-    const path = await writeDump("full.bz2", [
+    const path = await writeDump(directory.join("full.bz2"), [
       { index: { _id: 1 } },
       page,
       { ...page, page_type: "redirect" },
@@ -114,24 +96,7 @@ describe("readArticles", () => {
   })
 
   it("fails on a truncated file", async () => {
-    const path = await writeDump("truncated.bz2", [page], 40)
+    const path = await writeDump(directory.join("truncated.bz2"), [page], 40)
     await expect(Array.fromAsync(readArticles(path))).rejects.toThrow("Cannot decompress")
-  })
-})
-
-describe("countWords", () => {
-  it("counts words across all dump files", async () => {
-    const page = { namespace: 0, page_type: "primary", language: "en", source_text: "" }
-    const paths = [
-      await writeDump("first.bz2", [{ ...page, text: "a word" }]),
-      await writeDump("second.bz2", [{ ...page, text: "a line" }]),
-    ]
-    const counter = await countWords(paths)
-    expect(counter.getFrequencies(2)).toEqual([{ word: "a", count: 2, articles: 2 }])
-  })
-
-  it("fails on a dump without articles", async () => {
-    const path = await writeDump("empty.bz2", [{ index: { _id: 1 } }])
-    await expect(countWords([path])).rejects.toThrow("no articles")
   })
 })

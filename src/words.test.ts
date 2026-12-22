@@ -1,6 +1,6 @@
 import { describe, expect, it } from "bun:test"
 
-import { createWordSplitter } from "../src/words"
+import { createWordSplitter } from "./words"
 
 function split(language: string, text: string): string[] {
   return [...createWordSplitter(language)(text)]
