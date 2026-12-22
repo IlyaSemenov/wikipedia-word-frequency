@@ -1,61 +1,82 @@
 # Wikipedia word frequency generator
 
-This script processes Wikipedia article dumps in any language from https://dumps.wikimedia.org/ and gathers the word frequency distribution data. The script uses [wikiextractor](https://github.com/attardi/wikiextractor) to fetch raw text, then strips punctuation marks and normalizes unicode dashes and apostrophes. The script then disregards words that have a digit in them, and only takes words that were used in at least 3 different articles.
-
-The script was inspired by [this article](http://imonad.com/seo/wikipedia-word-frequency-list/) which unfortunately provided very inaccurate data with punctuation marks and other sorts of inaccuracies.
+This tool counts word frequencies in Wikipedia articles in any language.
+You can [download ready-made lists](#pre-generated-word-frequency-data) or generate a fresh one.
 
 ## Usage
 
-The script needs Python 3. On macOS, [there is a known bug with Python 3.8](https://github.com/GoogleCloudPlatform/gsutil/issues/961#issuecomment-604648510), so you will need to use Python 3.7 or lower.
+Install [Bun](https://bun.sh/), or run `mise install` in the repository if you use [mise](https://mise.jdx.dev/).
+The `bzip2` command must be available too.
 
-Install requirements:
-
-```sh
-pip install -r requirements.txt
-```
-
-Download the current Wikipedia dumps for the desired language:
+In a clone of the repository, run:
 
 ```sh
-WIKI=enwiki
-wget -np -r --accept-regex \
-  "https:\/\/dumps\.wikimedia\.org\/${WIKI}\/latest\/${WIKI}-latest-pages-articles[0-9]*\.xml.bz2" \
-  https://dumps.wikimedia.org/${WIKI}/latest/
+bun install
+bun run generate simplewiki
 ```
 
-_Note that for enwiki (as of April 2023) this will require about 19 Gb of free space._
+Replace `simplewiki` with the wiki you need, such as `enwiki` for English or `dewiki` for German.
 
-Parse dumps and save results:
+The command downloads the latest dump to `dumps/` and saves the result to `output/`.
+Dumps are large: `simplewiki` takes 0.6 GB and `enwiki` takes 42 GB as of December 2026.
+Running the command again for the same date reuses downloaded files.
 
-```sh
-python ./gather_wordfreq.py dumps.wikimedia.org/${WIKI}/latest/*.bz2 > wordfreq.txt
-```
+Options:
+
+- `--date YYYYMMDD`: use the dump for this date instead of the latest one.
+- `--min-articles NUMBER`: minimum number of articles a word must appear in, a positive integer; the default is 3.
+- `--output PATH`: save the result to this file.
+
+## Output
+
+The result is a tab-separated file with a header, sorted by the number of uses:
+
+- `word`: the word in lowercase.
+- `count`: how many times it is used.
+- `articles`: how many different articles use it.
 
 ## Pre-generated word frequency data
 
-Word frequency data for the following languages is available in [results](results):
+The [results](results) directory contains lists for these languages:
 
-* Afrikaans
-* Arabic
-* Cebuano
-* Chinese
-* Dutch
-* English
-* French
-* German
-* Italian
-* Japanese
-* Persian
-* Polish
-* Portuguese
-* Russian
-* Spanish
-* Swahili
-* Swedish
-* Ukrainian
-* Vietnamese
+- Afrikaans
+- Arabic
+- Cebuano
+- Chinese
+- Dutch
+- English
+- French
+- German
+- Italian
+- Japanese
+- Persian
+- Polish
+- Portuguese
+- Russian
+- Spanish
+- Swahili
+- Swedish
+- Ukrainian
+- Vietnamese
 
-English results:
+<details>
+<summary>These lists were made by an earlier version of the tool and differ from its current output</summary>
 
-* Total unique words appearing at least in 3 articles: 2747823
-* Top 20 most popular words: the, of, in, and, a, to, was, is, on, for, as, with, by, he, that, at, from, his, it, an.
+- Each line contains a word and its count, separated by a space.
+- Markup fragments such as `gt`, `lt`, and `br` appear as words.
+- Chinese and Japanese text is not split into words, and Arabic and Persian words may be broken at diacritics and joiners.
+
+</details>
+
+## How words are counted
+
+- The [search index dumps](https://dumps.wikimedia.org/other/cirrus_search_index/) of Wikimedia contain both the rendered text and the wikitext of articles.
+  Words are counted in the rendered text, which does not include tables and image captions.
+- The tool compares the rendered text with the wikitext to identify and remove lists of footnotes.
+  Some citations remain, which inflates the counts of words such as `retrieved` and `isbn`.
+  Short passages next to a list may also be lost.
+- The counts include text added by templates and fragments of broken templates.
+  For example, `help`, `short`, and `longer` rank high in `simplewiki` because of its notice in short articles.
+- Words are split by the Unicode rules for the language, including languages without spaces, such as Chinese and Japanese.
+- Compounds with hyphens (`non-profit`) and words with apostrophes (`don't`) count as one word.
+- Words with digits are skipped.

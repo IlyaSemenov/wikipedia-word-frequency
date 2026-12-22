@@ -1,0 +1,5 @@
+[settings]
+lockfile = true
+
+[tools]
+bun = "1.5.0"

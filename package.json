@@ -1,0 +1,17 @@
+{
+  "name": "wikipedia-word-frequency",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "packageManager": "bun@1.5.0",
+  "scripts": {
+    "generate": "bun src/cli.ts",
+    "test": "bun test",
+    "types": "tsc"
+  },
+  "devDependencies": {
+    "@tsconfig/bun": "^1.0.12",
+    "@types/bun": "^1.5.0",
+    "typescript": "^7.1.2"
+  }
+}
