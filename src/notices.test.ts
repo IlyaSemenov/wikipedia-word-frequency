@@ -44,6 +44,30 @@ describe("NoticeFilter", () => {
     expect(repeat(new NoticeFilter(), "このページは曖昧さ回避のためのページです", 5)).toBe("")
   })
 
+  it("removes a shorter notice at the end of the text", () => {
+    const filter = new NoticeFilter()
+    repeat(filter, "v t e", 4, "{{navbox}}")
+    expect(filter.remove("Paris is a city. v t e", "Paris is a city.\n{{Paris}}")).toBe(
+      "Paris is a city. \n",
+    )
+  })
+
+  it("removes a shorter notice at the end of the text in a language without spaces", () => {
+    const filter = new NoticeFilter()
+    repeat(filter, "表示編集", 4, "{{Navbox}}")
+    expect(
+      filter.remove("東京は日本の首都である。表示編集", "東京は日本の首都である。{{東京}}"),
+    ).toBe("東京は日本の首都である。\n")
+  })
+
+  it("removes a repeated ending as a whole", () => {
+    const filter = new NoticeFilter()
+    repeat(filter, "表示編集表示編集", 4, "{{Navbox}}")
+    expect(
+      filter.remove("東京は日本の首都である。表示編集表示編集", "東京は日本の首都である。{{東京}}"),
+    ).toBe("東京は日本の首都である。\n")
+  })
+
   it("keeps the variable part of a notice", () => {
     const filter = new NoticeFilter()
     repeat(filter, "This short article about history can be made longer.", 4)
@@ -67,6 +91,14 @@ describe("NoticeFilter", () => {
     it("keeps a phrase that one article repeats many times", () => {
       const text = "Back to the top. ".repeat(10)
       expect(new NoticeFilter().remove(text, "{{top}}")).toBe(text)
+    })
+
+    it("keeps a short phrase before the end of the text", () => {
+      const filter = new NoticeFilter()
+      repeat(filter, "表示編集", 5, "{{navbox}}")
+      // In a text with spaces, four characters are as long as an ordinary phrase.
+      const text = "表示編集 Paris is a very big city."
+      expect(filter.remove(text, "{{navbox}} Paris is a very big city.")).toBe(text)
     })
 
     it("resets candidate counts between blocks", () => {

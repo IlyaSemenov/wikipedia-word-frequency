@@ -12,17 +12,25 @@ const BLOCK_SIZE = 50_000
 interface Sizes {
   /** Phrase that the articles are compared by. */
   phrase: number
+  /** Shortest phrase that the articles are compared by at the end of the text, where templates print the links of navigation boxes. */
+  ending: number
   /** Shortest sequence that the wikitext must share with the text for its tokens to count as written in the article. */
   match: number
 }
 
-const SIZES: Sizes = { phrase: 4, match: 2 }
-const SIZES_WITHOUT_SPACES: Sizes = { phrase: 12, match: 4 }
+const SIZES: Sizes = { phrase: 4, ending: 3, match: 2 }
+const SIZES_WITHOUT_SPACES: Sizes = { phrase: 12, ending: 4, match: 4 }
 
 /** Fewest tokens other than numbers in a phrase, which helps preserve dates and converted units that templates print. */
 const MIN_WORDS = 3
 
 const NUMBER = /^\p{N}+$/u
+
+/**
+ * Suffix that distinguishes a short ending from an ordinary phrase of the same length in another script.
+ * No token contains it.
+ */
+const END = "$"
 
 /** Phrase of the rendered text that the wikitext lacks. */
 interface Phrase {
@@ -97,17 +105,26 @@ function findGeneratedPhrases(text: string, wikitext: string): Phrase[] {
   const sizes = isUnspaced(tokens) ? SIZES_WITHOUT_SPACES : SIZES
   const prose = findProse(tokens, parseSource(wikitext).prose, sizes.match)
   const phrases: Phrase[] = []
+  const addPhrase = (first: number, last: number, end = "") => {
+    const values = tokens
+      .slice(first, last + 1)
+      .map(({ value }) => (NUMBER.test(value) ? "0" : value))
+    if (values.filter(value => value !== "0").length >= MIN_WORDS) {
+      const key = values.join(" ") + end
+      phrases.push({ key, start: tokens[first]!.start, end: tokens[last]!.end })
+    }
+  }
+
   let length = 0
   for (let last = 0; last < tokens.length; last++) {
     length = prose.has(last) ? 0 : length + 1
-    if (length < sizes.phrase) {
-      continue
+    if (length >= sizes.phrase) {
+      addPhrase(last - sizes.phrase + 1, last)
     }
-    const phrase = tokens.slice(last - sizes.phrase + 1, last + 1)
-    const values = phrase.map(({ value }) => (NUMBER.test(value) ? "0" : value))
-    if (values.filter(value => value !== "0").length >= MIN_WORDS) {
-      phrases.push({ key: values.join(" "), start: phrase[0]!.start, end: tokens[last]!.end })
-    }
+  }
+  // The longest ending goes first, so that it is removed as a whole.
+  for (let size = Math.min(length, sizes.phrase - 1); size >= sizes.ending; size--) {
+    addPhrase(tokens.length - size, tokens.length - 1, END)
   }
   return phrases
 }

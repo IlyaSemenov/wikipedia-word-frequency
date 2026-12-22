@@ -5,6 +5,7 @@ Counted as prose, they put `help`, `short`, `longer`, and `adding` among the 40 
 
 `src/notices.ts` compares articles by phrases of four words, or twelve characters in scripts without spaces.
 It considers only phrases without any two consecutive words (four characters) that the wikitext of the article has too.
+At the end of the text, three words or four characters are enough, because navigation boxes leave the labels of their links there, such as "v t e" in `enwiki`.
 Such a phrase becomes a notice in the fifth article that has it, and is removed from this article and all later ones.
 The five articles must be in one block of 50,000 consecutive articles of a dump file: after each block, the filter resets the counts of unconfirmed phrases, which limits the memory.
 
@@ -14,6 +15,7 @@ What it gives:
 - Text that bots or editors write into many articles stays, because the wikitext contains it.
   In a sample of `cebwiki`, where bots wrote most articles, the removed text was mostly errors of modules.
 - The words that notices added leave the top of the list: in the full `simplewiki`, `longer` moved from rank 34 to 989 and `adding` from 37 to 3052.
+- Few labels of navigation boxes remain: in samples of 5,000 articles, comparing the endings removed "v t e" from 335 articles in `enwiki`, "x t s" from 601 in `viwiki`, and "表示編集" from 1,042 in `jawiki`.
 - Each file is read once and processed independently, so the order of the files does not affect the result.
 
 What it costs:
