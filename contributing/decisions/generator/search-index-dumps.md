@@ -12,7 +12,7 @@ What the dumps give:
 What they cost:
 
 - The text has no markers around footnotes, so the generator has to [locate them](footnotes-located-by-source.md).
-- Notices that templates add to articles are part of the text.
+- Notices that templates add to articles are part of the text, so the generator has to [learn them](notices-learned-from-repetition.md).
 - They are large, because each record also has the wikitext and other fields: the dump of `enwiki` takes 42 GB.
 
 The alternatives:

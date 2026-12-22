@@ -1,3 +1,13 @@
+import {
+  findProse,
+  isUnspaced,
+  parseSource,
+  type Prose,
+  TOKEN,
+  type Token,
+  tokenize,
+} from "./prose"
+
 /** Longest distance in characters between two located footnotes of one list. */
 const MAX_GAP = 1500
 
@@ -13,13 +23,6 @@ const PROSE_WINDOW = 5
 /** Prose window size for scripts without spaces, where a token is a single character. */
 const PROSE_WINDOW_WITHOUT_SPACES = 12
 
-const FOOTNOTE = /<ref(?:\s[^<>]*?)?(?<!\/)>([\s\S]*?)<\/ref\s*>/gi
-
-/** Characters of scripts without spaces. */
-const UNSPACED = String.raw`[\p{sc=Han}\p{sc=Hiragana}\p{sc=Katakana}\p{sc=Thai}\p{sc=Lao}\p{sc=Khmer}\p{sc=Myanmar}]`
-const STARTS_WITH_UNSPACED = new RegExp(`^${UNSPACED}`, "v")
-const TOKEN = new RegExp(String.raw`${UNSPACED}\p{M}*|[[\p{L}\p{M}\p{N}]--${UNSPACED}]+`, "gv")
-
 /**
  * Remove the lists of footnotes from the rendered text of an article.
  *
@@ -29,14 +32,13 @@ const TOKEN = new RegExp(String.raw`${UNSPACED}\p{M}*|[[\p{L}\p{M}\p{N}]--${UNSP
  * Both searches are heuristic: some footnotes remain, and short text next to a list may be lost.
  */
 export function removeFootnotes(text: string, wikitext: string): string {
-  const source = wikitext.replace(/<!--[\s\S]*?-->/g, "")
-  // A self-closing tag reuses a named footnote and has no content.
-  const footnotes = [...source.matchAll(FOOTNOTE)].map(match => match[1]!)
+  const { prose: source, footnotes } = parseSource(wikitext)
   if (footnotes.length === 0) {
     return text
   }
   const tokens = tokenize(text)
-  const prose = findProse(tokens, source.replace(FOOTNOTE, ""))
+  const size = isUnspaced(tokens) ? PROSE_WINDOW_WITHOUT_SPACES : PROSE_WINDOW
+  const prose = findProse(tokens, source, size)
   const anchors = locateFootnotes(text, tokens, prose, footnotes)
 
   let result = ""
@@ -46,12 +48,6 @@ export function removeFootnotes(text: string, wikitext: string): string {
     position = last === tokens.length - 1 ? text.length : tokens[last]!.end
   }
   return result + text.slice(position)
-}
-
-interface Token {
-  value: string
-  start: number
-  end: number
 }
 
 /** Range of tokens, including both ends. */
@@ -64,89 +60,6 @@ interface Range {
 interface Anchor extends Range {
   /** Tokens of the footnote source. */
   words: Set<string>
-}
-
-/** Tokens of the rendered text that the wikitext contains outside of footnotes. */
-interface Prose {
-  /** Number of consecutive tokens that identify prose. */
-  size: number
-  /** Whether the token belongs to prose. */
-  has(index: number): boolean
-  /** Whether the token and the next one follow each other in prose. */
-  continues(index: number): boolean
-}
-
-function tokenize(text: string): Token[] {
-  const tokens: Token[] = []
-  for (const match of text.matchAll(TOKEN)) {
-    const value = match[0]
-    tokens.push({ value, start: match.index, end: match.index + value.length })
-  }
-  return tokens
-}
-
-function findProse(tokens: Token[], source: string): Prose {
-  let characters = 0
-  for (const { value } of tokens) {
-    if (STARTS_WITH_UNSPACED.test(value)) characters++
-  }
-  const size = characters > tokens.length / 2 ? PROSE_WINDOW_WITHOUT_SPACES : PROSE_WINDOW
-
-  const ids = new Map<string, number>()
-  const sourceIds: number[] = []
-  for (const [value] of removeMarkup(source).matchAll(TOKEN)) {
-    let id = ids.get(value)
-    if (id === undefined) {
-      id = ids.size + 1
-      ids.set(value, id)
-    }
-    sourceIds.push(id)
-  }
-  const windows = new Set<number>()
-  for (let index = 0; index + size <= sourceIds.length; index++) {
-    windows.add(hashWindow(sourceIds, index, size))
-  }
-
-  // Zero stands for a token that the source lacks.
-  const tokenIds = tokens.map(({ value }) => ids.get(value) ?? 0)
-  const members = new Uint8Array(tokens.length)
-  const links = new Uint8Array(tokens.length)
-  let known = 0
-  for (let end = 0; end < tokenIds.length; end++) {
-    known = tokenIds[end] === 0 ? 0 : known + 1
-    const start = end - size + 1
-    if (known >= size && windows.has(hashWindow(tokenIds, start, size))) {
-      members.fill(1, start, end + 1)
-      links.fill(1, start, end)
-    }
-  }
-  return {
-    size,
-    has: index => members[index] === 1,
-    continues: index => links[index] === 1,
-  }
-}
-
-/** Return the hash of consecutive tokens; a rare collision only keeps a few words of a footnote. */
-function hashWindow(ids: number[], index: number, size: number): number {
-  let high = 0
-  let low = 0
-  for (let offset = 0; offset < size; offset++) {
-    const id = ids[index + offset]!
-    high = Math.imul(high ^ id, 0x01000193)
-    low = Math.imul(low + id, 0x5bd1e995) ^ (low >>> 15)
-  }
-  return (high >>> 11) * 0x100000000 + (low >>> 0)
-}
-
-/** Remove the markup that interrupts prose in wikitext, keeping the labels of links. */
-function removeMarkup(wikitext: string): string {
-  return wikitext
-    .replace(/<[^<>]*>/g, "")
-    .replace(/\[\[(?:[^[\]|]*\|)?([^[\]|]*)\]\]/g, "$1")
-    .replace(/\[https?:\/\/[^\s\]]+/g, "")
-    .replace(/&[a-z]+;/g, " ")
-    .replace(/'{2,}/g, "")
 }
 
 /** Return the parts of a footnote that rendering may keep verbatim, the longest first. */

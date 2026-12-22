@@ -1,0 +1,84 @@
+import { describe, expect, it } from "bun:test"
+
+import { NoticeFilter } from "./notices"
+
+/** Pass several articles with the same text and wikitext through the filter, and return the last result. */
+function repeat(
+  filter: NoticeFilter,
+  text: string,
+  articles: number,
+  wikitext = "{{stub}}",
+): string {
+  let result = text
+  for (let index = 0; index < articles; index++) {
+    result = filter.remove(text, wikitext)
+  }
+  return result
+}
+
+describe("NoticeFilter", () => {
+  const notice = "You can help Wikipedia by adding to it."
+
+  it("removes a notice from the fifth article that has it", () => {
+    const filter = new NoticeFilter()
+    expect(repeat(filter, notice, 4)).toBe(notice)
+    const text = `Paris is a city. ${notice} See also London.`
+    expect(filter.remove(text, "Paris is a city.\n{{stub}}\nSee also London.")).toBe(
+      "Paris is a city. \n. See also London.",
+    )
+  })
+
+  it("remembers learned notices across blocks", () => {
+    const filter = new NoticeFilter(5)
+    expect(repeat(filter, notice, 5)).toBe(".")
+    expect(filter.remove(notice, "{{stub}}")).toBe(".")
+  })
+
+  it("removes a notice that differs only in numbers", () => {
+    const filter = new NoticeFilter()
+    repeat(filter, "This page was last checked in 2019", 4)
+    expect(filter.remove("This page was last checked in 2024", "{{checked}}")).toBe("")
+  })
+
+  it("removes a notice in a language without spaces", () => {
+    expect(repeat(new NoticeFilter(), "このページは曖昧さ回避のためのページです", 5)).toBe("")
+  })
+
+  it("keeps the variable part of a notice", () => {
+    const filter = new NoticeFilter()
+    repeat(filter, "This short article about history can be made longer.", 4)
+    const text = "This short article about French cheese can be made longer."
+    expect(filter.remove(text, "{{stub}}")).toBe(" French cheese \n.")
+  })
+
+  describe("text that is not a notice", () => {
+    it("keeps a phrase that the article itself contains", () => {
+      const filter = new NoticeFilter()
+      repeat(filter, notice, 5)
+      expect(filter.remove(notice, `The site says: "${notice}"`)).toBe(notice)
+    })
+
+    it("does not learn from articles that contain the phrase themselves", () => {
+      const filter = new NoticeFilter()
+      repeat(filter, notice, 5, notice)
+      expect(filter.remove(notice, "{{stub}}")).toBe(notice)
+    })
+
+    it("keeps a phrase that one article repeats many times", () => {
+      const text = "Back to the top. ".repeat(10)
+      expect(new NoticeFilter().remove(text, "{{top}}")).toBe(text)
+    })
+
+    it("resets candidate counts between blocks", () => {
+      const filter = new NoticeFilter(10)
+      repeat(filter, notice, 4)
+      repeat(filter, "Prose.", 6, "Prose.")
+      expect(filter.remove(notice, "{{stub}}")).toBe(notice)
+    })
+
+    it("keeps dates and abbreviated units in number-heavy text", () => {
+      const text = "5 May 2020, 12 km (7 mi)"
+      expect(repeat(new NoticeFilter(), text, 5, "{{date}}, {{convert}}")).toBe(text)
+    })
+  })
+})

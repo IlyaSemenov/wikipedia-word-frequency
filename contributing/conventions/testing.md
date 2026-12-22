@@ -20,5 +20,5 @@
 ## Measuring heuristics
 
 - When changing how footnotes or other parts of the text are removed, compare the result with the previous version on samples of wikis in several scripts, such as English, German, Russian, and Japanese: unit tests do not show how often a heuristic fails.
-- Measure both errors: how much unwanted text remains, such as the count of `retrieved`, and how much prose is lost, such as sentences that the wikitext contains outside of `<ref>` but the result lacks.
+- Measure both errors: how much unwanted text remains, such as the count of `retrieved` for footnotes or of `longer` for the notices of `simplewiki`, and how much prose is lost, such as sentences that the wikitext contains outside of `<ref>` but the result lacks.
 - The first 20 MB of a dump file, which `curl --range 0-20000000` downloads, give a sufficient sample; `bzip2 -dc` prints the complete part of a truncated file before it fails.

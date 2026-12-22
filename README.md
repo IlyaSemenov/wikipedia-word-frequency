@@ -75,8 +75,8 @@ The [results](results) directory contains lists for these languages:
 - The tool compares the rendered text with the wikitext to identify and remove lists of footnotes.
   Some citations remain, which inflates the counts of words such as `retrieved` and `isbn`.
   Short passages next to a list may also be lost.
-- The counts include text added by templates and fragments of broken templates.
-  For example, `help`, `short`, and `longer` rank high in `simplewiki` because of its notice in short articles.
+- The tool tries to skip notices that templates repeat in many articles, such as "You can help Wikipedia by adding to it".
+  Some notices remain, and sentences that a template prints in many articles may be lost.
 - Words are split by the Unicode rules for the language, including languages without spaces, such as Chinese and Japanese.
 - Compounds with hyphens (`non-profit`) and words with apostrophes (`don't`) count as one word.
 - Words with digits are skipped.
