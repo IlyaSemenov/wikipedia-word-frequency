@@ -6,8 +6,9 @@ The goal is to publish lists of the same 19 languages made by the current genera
 ## Trial of the largest wiki
 
 Generate `enwiki` and record its run time and peak memory.
-The full `simplewiki` (0.6 GB of dump) takes about 80 seconds and 1.3 GB of memory, which suggests about two hours for the 42 GB of `enwiki`; its memory use is unknown.
-If the memory is not enough, consider dropping rare words between files or counting files in separate processes, which must share the learned notices: otherwise every process learns them anew and changes the counts.
+The full `simplewiki` (0.6 GB of dump) takes about 80 seconds and 1.3 GB of memory.
+`enwiki` has 42 GB of dumps in 67 files, which are processed in parallel; the memory for the words of all files together is unknown.
+If it is not enough, find a way to merge the counts of files on disk.
 
 ## Generation of all lists
 

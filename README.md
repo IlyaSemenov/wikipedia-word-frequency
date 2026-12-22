@@ -25,6 +25,8 @@ Options:
 
 - `--date YYYYMMDD`: use the dump for this date instead of the latest one.
 - `--min-articles NUMBER`: minimum number of articles a word must appear in, a positive integer; the default is 3.
+- `--jobs NUMBER`: how many dump files to process at the same time, a positive integer; the default depends on the number of processor cores and is at most 4.
+  More jobs need more memory, and the result does not depend on their number.
 - `--output PATH`: save the result to this file.
 
 ## Output
