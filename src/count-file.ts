@@ -1,3 +1,4 @@
+import { removeBracketedNotes } from "./bracketed-notes"
 import { readArticles } from "./dump"
 import { removeFootnotes } from "./footnotes"
 import { FrequencyCounter } from "./frequency"
@@ -15,7 +16,8 @@ export async function countFile(path: string): Promise<FrequencyCounter> {
   let splitWords: SplitWords | undefined
   for await (const { language, text, wikitext } of readArticles(path)) {
     splitWords ??= createWordSplitter(language)
-    const prose = notices.remove(removeFootnotes(text, wikitext), wikitext)
+    const body = removeBracketedNotes(removeFootnotes(text, wikitext), wikitext)
+    const prose = notices.remove(body, wikitext)
     counter.addArticle(splitWords(prose))
   }
   return counter

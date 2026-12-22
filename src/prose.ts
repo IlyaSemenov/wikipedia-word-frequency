@@ -116,7 +116,7 @@ function hashWindow(ids: number[], index: number, size: number): number {
 }
 
 /** Remove the markup that interrupts prose in wikitext, keeping the labels of links. */
-function removeMarkup(wikitext: string): string {
+export function removeMarkup(wikitext: string): string {
   return wikitext
     .replace(/<[^<>]*>/g, "")
     .replace(/\[\[(?:[^[\]|]*\|)?([^[\]|]*)\]\]/g, "$1")
