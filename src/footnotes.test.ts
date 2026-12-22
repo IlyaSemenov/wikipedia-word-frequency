@@ -43,7 +43,7 @@ describe("removeFootnotes", () => {
       expect(removeFootnotes(text, wikitext).trim()).toBe("He moved to the city of London.")
     })
 
-    it.each([1, 30])("keeps prose between two lists (repeated %d times)", (times) => {
+    it.each([1, 30])("keeps prose between two lists (repeated %d times)", times => {
       const between = Array(times).fill(prose).join(" ")
       const wikitext = `One.<ref>Smith, ''History of the town'', London.</ref>\n<references />\n${between}<ref>Jones, ''Ports of the country'', Paris.</ref>\n<references />`
       const text = `One. ${footnote} ${between} Jones, Ports of the country, Paris.`

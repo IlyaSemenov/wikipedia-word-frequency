@@ -53,9 +53,9 @@ async function generate(wiki: string): Promise<void> {
   const frequencies = counter.getFrequencies(minArticles)
   await mkdir(dirname(output), { recursive: true })
   const writer = Bun.file(`${output}.part`).writer()
-  writer.write("word\tcount\tarticles\n")
+  await writer.write("word\tcount\tarticles\n")
   for (const { word, count, articles } of frequencies) {
-    writer.write(`${word}\t${count}\t${articles}\n`)
+    await writer.write(`${word}\t${count}\t${articles}\n`)
   }
   await writer.end()
   await rename(`${output}.part`, output)

@@ -4,11 +4,12 @@ This guide covers working on the generator; [README.md](README.md) covers using 
 
 ## Setup
 
-Install the tools of `mise.toml` with [mise](https://mise.jdx.dev), then the dependencies:
+Install the tools of `mise.toml` with [mise](https://mise.jdx.dev), then the dependencies and the Git hooks:
 
 ```sh
 mise install
 bun install
+lefthook install
 ```
 
 Run a script below with `bun run <script>`.
@@ -18,6 +19,8 @@ Run a script below with `bun run <script>`.
 - `generate`: generates a word list; `simplewiki` is a convenient wiki to try a change on.
 - `test`: runs the tests.
 - `types`: type-checks the sources and the tests.
+- `lint`: lints and formats the code, fixing what it can; a pre-commit hook does the same for staged files.
+- `lint:check`: checks the same without changing files.
 
 ## Documentation
 

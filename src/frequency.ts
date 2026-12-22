@@ -42,6 +42,8 @@ export class FrequencyCounter {
       }
     }
     // Break ties by article count, then by word for deterministic output.
-    return result.sort((a, b) => b.count - a.count || b.articles - a.articles || (a.word < b.word ? -1 : 1))
+    return result.sort(
+      (a, b) => b.count - a.count || b.articles - a.articles || (a.word < b.word ? -1 : 1),
+    )
   }
 }

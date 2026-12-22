@@ -3,3 +3,4 @@ lockfile = true
 
 [tools]
 bun = "1.5.0"
+lefthook = "latest"

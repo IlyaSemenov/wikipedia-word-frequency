@@ -8,7 +8,14 @@ function split(language: string, text: string): string[] {
 
 describe("createWordSplitter", () => {
   it("returns lowercase words without punctuation", () => {
-    expect(split("en", "The quick (brown) fox, a dog.")).toEqual(["the", "quick", "brown", "fox", "a", "dog"])
+    expect(split("en", "The quick (brown) fox, a dog.")).toEqual([
+      "the",
+      "quick",
+      "brown",
+      "fox",
+      "a",
+      "dog",
+    ])
   })
 
   it("lowercases by the rules of the language", () => {
@@ -25,12 +32,23 @@ describe("createWordSplitter", () => {
     })
 
     it("keeps compounds with hyphens", () => {
-      expect(split("en", "a non-profit, state-of-the-art")).toEqual(["a", "non-profit", "state-of-the-art"])
+      expect(split("en", "a non-profit, state-of-the-art")).toEqual([
+        "a",
+        "non-profit",
+        "state-of-the-art",
+      ])
     })
 
     it("splits words at dashes and stray hyphens", () => {
       expect(split("en", "Paris–London pre- and post-war -x a--b")).toEqual([
-        "paris", "london", "pre", "and", "post-war", "x", "a", "b",
+        "paris",
+        "london",
+        "pre",
+        "and",
+        "post-war",
+        "x",
+        "a",
+        "b",
       ])
     })
   })

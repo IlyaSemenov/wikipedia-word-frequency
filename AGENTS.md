@@ -55,3 +55,5 @@ Before starting a task, find the documents that cover it in the [project documen
 - Run the `types` script when types or TypeScript configuration change.
 - Run the `test` script when behavior changes.
 - Run `bun dedupe` after changing dependencies.
+- Call `bun lint` and `bun fmt` with `--no-script` in scripts and hooks: otherwise `bun lint` runs the `lint` script, which fixes files instead of checking them.
+- Keep the options of `.prettierrc.json` there rather than in `bunfig.toml`: both `bun fmt` and the Prettier extension of VS Code read it.

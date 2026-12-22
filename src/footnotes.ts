@@ -31,7 +31,7 @@ const TOKEN = new RegExp(String.raw`${UNSPACED}\p{M}*|[[\p{L}\p{M}\p{N}]--${UNSP
 export function removeFootnotes(text: string, wikitext: string): string {
   const source = wikitext.replace(/<!--[\s\S]*?-->/g, "")
   // A self-closing tag reuses a named footnote and has no content.
-  const footnotes = [...source.matchAll(FOOTNOTE)].map((match) => match[1]!)
+  const footnotes = [...source.matchAll(FOOTNOTE)].map(match => match[1]!)
   if (footnotes.length === 0) {
     return text
   }
@@ -122,8 +122,8 @@ function findProse(tokens: Token[], source: string): Prose {
   }
   return {
     size,
-    has: (index) => members[index] === 1,
-    continues: (index) => links[index] === 1,
+    has: index => members[index] === 1,
+    continues: index => links[index] === 1,
   }
 }
 
@@ -154,13 +154,18 @@ function splitIntoFragments(footnote: string): string[] {
   return footnote
     .replace(/https?:\/\/[^\s|\]}]+/g, "|")
     .split(/\[\[|\]\]|\{\{|\}\}|[[\]|=\n]|'{2,}|<[^>]*>|&[a-z]+;/)
-    .map((fragment) => fragment.trim())
-    .filter((fragment) => fragment.length >= MIN_FRAGMENT && /\p{L}/u.test(fragment))
+    .map(fragment => fragment.trim())
+    .filter(fragment => fragment.length >= MIN_FRAGMENT && /\p{L}/u.test(fragment))
     .sort((a, b) => b.length - a.length)
 }
 
 /** Return the located footnotes in the order of the text. */
-function locateFootnotes(text: string, tokens: Token[], prose: Prose, footnotes: string[]): Anchor[] {
+function locateFootnotes(
+  text: string,
+  tokens: Token[],
+  prose: Prose,
+  footnotes: string[],
+): Anchor[] {
   const anchors: Anchor[] = []
   for (const footnote of footnotes) {
     for (const fragment of splitIntoFragments(footnote)) {
@@ -175,7 +180,12 @@ function locateFootnotes(text: string, tokens: Token[], prose: Prose, footnotes:
 }
 
 /** Return the last occurrence of the fragment that is not a mention in prose. */
-function locateFragment(text: string, tokens: Token[], prose: Prose, fragment: string): Range | undefined {
+function locateFragment(
+  text: string,
+  tokens: Token[],
+  prose: Prose,
+  fragment: string,
+): Range | undefined {
   let start = text.lastIndexOf(fragment)
   while (start >= 0) {
     const first = findToken(tokens, start)
@@ -246,7 +256,12 @@ function isSameList(tokens: Token[], prose: Prose, last: number, next: number): 
 }
 
 /** Return the first token of the footnote, whose authors and date may precede the located fragment. */
-function extendBackward(tokens: Token[], prose: Prose, { first, words }: Anchor, limit: number): number {
+function extendBackward(
+  tokens: Token[],
+  prose: Prose,
+  { first, words }: Anchor,
+  limit: number,
+): number {
   let result = first
   while (result > limit && !prose.has(result - 1) && words.has(tokens[result - 1]!.value)) {
     result--
@@ -255,7 +270,13 @@ function extendBackward(tokens: Token[], prose: Prose, { first, words }: Anchor,
 }
 
 /** Return the last token of the footnote, whose publisher and dates may follow the located fragment. */
-function extendForward(tokens: Token[], prose: Prose, last: number, words: Set<string>, limit: number): number {
+function extendForward(
+  tokens: Token[],
+  prose: Prose,
+  last: number,
+  words: Set<string>,
+  limit: number,
+): number {
   let result = last
   for (let index = last + 1; index < limit; index++) {
     if (prose.has(index)) {

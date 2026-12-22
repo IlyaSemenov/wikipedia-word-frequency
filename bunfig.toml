@@ -1,0 +1,8 @@
+[fmt]
+sortPackageJson = true
+
+[fmt.sortImports]
+groups = ["builtin", "external", ["internal", "subpath"], "parent", ["sibling", "index"], "unknown"]
+
+[lint]
+typeAware = true

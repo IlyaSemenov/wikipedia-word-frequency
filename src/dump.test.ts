@@ -8,9 +8,11 @@ const directory = useTemporaryDirectory()
 
 /** Serve the responses by the end of the URL; any other URL is missing. */
 function mockFetch(responses: Record<string, () => Response>) {
-  const fetchMock = spyOn(globalThis, "fetch").mockImplementation((async (url: string) => {
-    const key = Object.keys(responses).find((end) => url.endsWith(end))
-    return key === undefined ? new Response(null, { status: 404 }) : responses[key]!()
+  const fetchMock = spyOn(globalThis, "fetch").mockImplementation(((url: string) => {
+    const key = Object.keys(responses).find(end => url.endsWith(end))
+    return Promise.resolve(
+      key === undefined ? new Response(null, { status: 404 }) : responses[key]!(),
+    )
   }) as unknown as typeof fetch)
   restoreFetch = () => fetchMock.mockRestore()
   return fetchMock
@@ -24,7 +26,8 @@ afterEach(() => {
 })
 
 describe("findLatestDate", () => {
-  const index = () => new Response('<a href="20260101/"></a><a href="20260108/"></a><a href="20260115/"></a>')
+  const index = () =>
+    new Response('<a href="20260101/"></a><a href="20260108/"></a><a href="20260115/"></a>')
 
   it("returns the latest date with a complete dump of the wiki", async () => {
     mockFetch({
@@ -36,13 +39,17 @@ describe("findLatestDate", () => {
   })
 
   it("fails when the server cannot tell whether a dump is complete", async () => {
-    mockFetch({ "cirrus_search_index/": index, _SUCCESS: () => new Response(null, { status: 503 }) })
+    mockFetch({
+      "cirrus_search_index/": index,
+      _SUCCESS: () => new Response(null, { status: 503 }),
+    })
     await expect(findLatestDate("testwiki")).rejects.toThrow("HTTP 503")
   })
 })
 
 describe("downloadDump", () => {
-  const listing = () => new Response('<a href="testwiki-0.json.bz2"></a><a href="testwiki-1.json.bz2"></a>')
+  const listing = () =>
+    new Response('<a href="testwiki-0.json.bz2"></a><a href="testwiki-1.json.bz2"></a>')
   const files = {
     "testwiki_content/": listing,
     "testwiki-0.json.bz2": () => new Response("zero", { headers: { "content-length": "4" } }),
@@ -59,28 +66,41 @@ describe("downloadDump", () => {
 
     fetchMock.mockClear()
     expect(await downloadDump("testwiki", "20260101", target)).toEqual(paths)
-    expect(fetchMock.mock.calls.filter(([url]) => String(url).endsWith(".bz2"))).toEqual([])
+    expect(fetchMock.mock.calls.filter(([url]) => (url as string).endsWith(".bz2"))).toEqual([])
   })
 
   it("fails on a dump that is not complete", async () => {
     mockFetch(files)
-    await expect(downloadDump("testwiki", "20260101", directory.join("unfinished"))).rejects.toThrow("incomplete")
+    await expect(
+      downloadDump("testwiki", "20260101", directory.join("unfinished")),
+    ).rejects.toThrow("incomplete")
   })
 
   it("downloads an incomplete file again on the next run", async () => {
     const target = directory.join("partial")
-    mockFetch({ ...complete, "testwiki-0.json.bz2": () => new Response("ze", { headers: { "content-length": "4" } }) })
-    await expect(downloadDump("testwiki", "20260101", target)).rejects.toThrow("Incomplete download")
+    mockFetch({
+      ...complete,
+      "testwiki-0.json.bz2": () => new Response("ze", { headers: { "content-length": "4" } }),
+    })
+    await expect(downloadDump("testwiki", "20260101", target)).rejects.toThrow(
+      "Incomplete download",
+    )
 
     restoreFetch?.()
     mockFetch(complete)
     const paths = await downloadDump("testwiki", "20260101", target)
-    expect(await Promise.all(paths.map((path) => Bun.file(path).text()))).toEqual(["zero", "one"])
+    expect(await Promise.all(paths.map(path => Bun.file(path).text()))).toEqual(["zero", "one"])
   })
 })
 
 describe("readArticles", () => {
-  const page = { namespace: 0, page_type: "primary", language: "en", text: "Prose", source_text: "'''Prose'''" }
+  const page = {
+    namespace: 0,
+    page_type: "primary",
+    language: "en",
+    text: "Prose",
+    source_text: "'''Prose'''",
+  }
 
   it("returns articles and skips other pages", async () => {
     const path = await writeDump(directory.join("full.bz2"), [

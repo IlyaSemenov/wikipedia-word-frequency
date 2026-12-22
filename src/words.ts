@@ -5,7 +5,7 @@ const HYPHENS = /[\u2010\u2011]/g
 const INVISIBLE = /[\u00AD\u061C\u200E\u200F\u202A-\u202E\u2060\u2066-\u2069\uFEFF]/g
 
 /** Characters allowed in a word, including language-specific punctuation. */
-const WORD = /^[\p{L}\p{M}\u200C\u200D'\u05F3\u05F4\u00B7-]+$/u
+const WORD = /^[\p{L}\p{M}\u200C-\u200D'\u05F3\u05F4\u00B7-]+$/u
 
 const LETTER = /\p{L}/u
 

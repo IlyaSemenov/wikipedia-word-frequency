@@ -15,6 +15,15 @@ export interface Article {
   wikitext: string
 }
 
+/** Fields of a search index record that the generator reads; a line with metadata of a record has none of them. */
+interface Page {
+  namespace?: number
+  page_type?: string
+  language: string
+  text?: string
+  source_text?: string
+}
+
 /** Return the date of the latest complete dump of the wiki in the `YYYYMMDD` format. */
 export async function findLatestDate(wiki: string): Promise<string> {
   const dates = await listLinks(`${BASE_URL}/`, /^(\d{8})\/$/)
@@ -31,7 +40,11 @@ export async function findLatestDate(wiki: string): Promise<string> {
  *
  * Files that are already there are not downloaded again.
  */
-export async function downloadDump(wiki: string, date: string, directory: string): Promise<string[]> {
+export async function downloadDump(
+  wiki: string,
+  date: string,
+  directory: string,
+): Promise<string[]> {
   if (!(await isComplete(wiki, date))) {
     throw new Error(`The dump of ${wiki} for ${date} is missing or incomplete`)
   }
@@ -57,9 +70,12 @@ export async function downloadDump(wiki: string, date: string, directory: string
 export async function* readArticles(path: string): AsyncGenerator<Article> {
   const bzip2 = Bun.spawn(["bzip2", "-dc", path], { stdout: "pipe", stderr: "inherit" })
   try {
-    const lines = createInterface({ input: Readable.fromWeb(bzip2.stdout as never), crlfDelay: Infinity })
+    const lines = createInterface({
+      input: Readable.fromWeb(bzip2.stdout as never),
+      crlfDelay: Infinity,
+    })
     for await (const line of lines) {
-      const page = JSON.parse(line)
+      const page = JSON.parse(line) as Page
       if (page.namespace === 0 && page.page_type !== "redirect" && page.text) {
         yield { language: page.language, text: page.text, wikitext: page.source_text ?? "" }
       }
@@ -95,7 +111,9 @@ async function listLinks(url: string, pattern: RegExp): Promise<string[]> {
     throw new Error(`Cannot list ${url}: HTTP ${response.status}`)
   }
   const html = await response.text()
-  return [...html.matchAll(/href="([^"]+)"/g)].flatMap(([, href]) => pattern.exec(decodeURIComponent(href!))?.[1] ?? [])
+  return [...html.matchAll(/href="([^"]+)"/g)].flatMap(
+    ([, href]) => pattern.exec(decodeURIComponent(href!))?.[1] ?? [],
+  )
 }
 
 async function downloadFile(url: string, path: string): Promise<void> {
