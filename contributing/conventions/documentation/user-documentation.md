@@ -14,5 +14,5 @@ Its readers want a ready-made word list or a fresh one for their language, and m
 - Open each section with the common case and its example, and put options and edge cases after the example.
 - Describe every property of a list that affects how readers can use it, such as its format, what counts as a word, and known distortions of the counts.
 - State a limitation as a description, such as "Words with digits are skipped", rather than as an instruction to avoid it.
-- When the lists in `results/` differ from the current output of the generator, say how.
+- When the lists of the latest release differ from the current output of the generator, say how.
 - Do not restate what the usage text or an error message of the command tells.

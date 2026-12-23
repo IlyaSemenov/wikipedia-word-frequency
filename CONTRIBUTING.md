@@ -29,5 +29,7 @@ Run a script below with `bun run <script>`.
   - [Documentation](contributing/conventions/documentation.md): where to record knowledge, and how to write each kind of document.
   - [User documentation](contributing/conventions/documentation/user-documentation.md): how to write the README for users of the generator and the lists.
   - [Testing](contributing/conventions/testing.md): where to place tests, how to write them, and how to measure a change of a heuristic.
+- Development:
+  - [Updating the lists](contributing/development/updating-lists.md): how to generate the published lists from new dumps, check them, and release them.
 - [Decisions](contributing/decisions.md): trade-offs between designs, to weigh before proposing another design.
 - [Backlog](backlog.md): work to do, ideas, and questions to research.

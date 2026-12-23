@@ -39,36 +39,34 @@ The result is a tab-separated file with a header, sorted by the number of uses:
 
 ## Pre-generated word frequency data
 
-The [results](results) directory contains lists for these languages:
+Ready-made lists are published as [releases](https://github.com/IlyaSemenov/wikipedia-word-frequency/releases).
+Each release is named after the date of the dumps.
 
-- Afrikaans
-- Arabic
-- Cebuano
-- Chinese
-- Dutch
-- English
-- French
-- German
-- Italian
-- Japanese
-- Persian
-- Polish
-- Portuguese
-- Russian
-- Spanish
-- Swahili
-- Swedish
-- Ukrainian
-- Vietnamese
+The latest lists are made from the dumps of December 20, 2026:
 
-<details>
-<summary>These lists were made by an earlier version of the tool and differ from its current output</summary>
+- [Afrikaans](https://github.com/IlyaSemenov/wikipedia-word-frequency/releases/latest/download/afwiki.tsv)
+- [Arabic](https://github.com/IlyaSemenov/wikipedia-word-frequency/releases/latest/download/arwiki.tsv)
+- [Cebuano](https://github.com/IlyaSemenov/wikipedia-word-frequency/releases/latest/download/cebwiki.tsv)
+- [Chinese](https://github.com/IlyaSemenov/wikipedia-word-frequency/releases/latest/download/zhwiki.tsv)
+- [Dutch](https://github.com/IlyaSemenov/wikipedia-word-frequency/releases/latest/download/nlwiki.tsv)
+- [English](https://github.com/IlyaSemenov/wikipedia-word-frequency/releases/latest/download/enwiki.tsv)
+- [French](https://github.com/IlyaSemenov/wikipedia-word-frequency/releases/latest/download/frwiki.tsv)
+- [German](https://github.com/IlyaSemenov/wikipedia-word-frequency/releases/latest/download/dewiki.tsv)
+- [Italian](https://github.com/IlyaSemenov/wikipedia-word-frequency/releases/latest/download/itwiki.tsv)
+- [Japanese](https://github.com/IlyaSemenov/wikipedia-word-frequency/releases/latest/download/jawiki.tsv)
+- [Persian](https://github.com/IlyaSemenov/wikipedia-word-frequency/releases/latest/download/fawiki.tsv)
+- [Polish](https://github.com/IlyaSemenov/wikipedia-word-frequency/releases/latest/download/plwiki.tsv)
+- [Portuguese](https://github.com/IlyaSemenov/wikipedia-word-frequency/releases/latest/download/ptwiki.tsv)
+- [Russian](https://github.com/IlyaSemenov/wikipedia-word-frequency/releases/latest/download/ruwiki.tsv)
+- [Spanish](https://github.com/IlyaSemenov/wikipedia-word-frequency/releases/latest/download/eswiki.tsv)
+- [Swahili](https://github.com/IlyaSemenov/wikipedia-word-frequency/releases/latest/download/swwiki.tsv)
+- [Swedish](https://github.com/IlyaSemenov/wikipedia-word-frequency/releases/latest/download/svwiki.tsv)
+- [Ukrainian](https://github.com/IlyaSemenov/wikipedia-word-frequency/releases/latest/download/ukwiki.tsv)
+- [Vietnamese](https://github.com/IlyaSemenov/wikipedia-word-frequency/releases/latest/download/viwiki.tsv)
 
-- Each line contains a word and its count, separated by a space.
-- Markup fragments such as `gt`, `lt`, and `br` appear as words.
-- Chinese and Japanese text is not split into words, and Arabic and Persian words may be broken at diacritics and joiners.
-
-</details>
+The [results](results) directory contains old lists, made from dumps of August 2022 to April 2026; the name of each file has its date.
+They stay there so that existing links to them keep working, but they are not updated.
+They were made by an earlier version of the tool and have a different format and more errors.
 
 ## How words are counted
 

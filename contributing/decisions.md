@@ -11,3 +11,4 @@
 ## Repository
 
 - [`master` as the default branch](decisions/repository/master-branch.md): a name that direct links to the lists contain, rather than `main`.
+- [Lists published as releases](decisions/repository/lists-in-releases.md): files attached to GitHub Releases, rather than files in `results/`.
