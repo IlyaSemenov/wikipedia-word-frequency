@@ -71,9 +71,9 @@ They were made by an earlier version of the tool and have a different format and
 ## How words are counted
 
 - The [search index dumps](https://dumps.wikimedia.org/other/cirrus_search_index/) of Wikimedia contain both the rendered text and the wikitext of articles.
-  Words are counted in the rendered text, which does not include tables and image captions.
+  Words are counted in the rendered text, which does not include section headings, tables, and image captions.
 - The tool compares the rendered text with the wikitext to identify and remove lists of footnotes.
-  Some citations remain, which inflates the counts of words such as `retrieved` and `isbn`.
+  Some footnotes, bibliographies, and external links remain, which inflates the counts of words such as `retrieved` and `isbn`.
   Short passages next to a list may also be lost.
 - The tool tries to skip short notes in square brackets that templates print, such as "[citation needed]".
   This can also remove pronunciation guides and occasional remarks by the author.
@@ -85,4 +85,6 @@ They were made by an earlier version of the tool and have a different format and
   Some notices remain, and sentences that a template prints in many articles may be lost.
 - Words are split by the Unicode rules for the language, including languages without spaces, such as Chinese and Japanese.
 - Compounds with hyphens (`non-profit`) and words with apostrophes (`don't`) count as one word.
-- Words with digits are skipped.
+- Words with digits, including superscript ones (`km²`), are skipped.
+- A word with a stress mark, as in Russian and Ukrainian articles, is counted separately from the same word without it.
+- The source code of formulas is counted, which adds words such as `displaystyle`.

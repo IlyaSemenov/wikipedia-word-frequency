@@ -1,3 +1,5 @@
 # Backlog
 
-- [Remaining citations](backlog/remaining-citations.md): reducing the citations that stay in the counts after the lists of footnotes are removed.
+- [Remaining citations](backlog/remaining-citations.md): deciding whether bibliographies and external links count as text, and reducing the citations in the counts.
+- [Formulas](backlog/formulas.md): removing the source code of formulas from the counts.
+- [Stress marks](backlog/stress-marks.md): counting a word with a stress mark together with the same word without it.
