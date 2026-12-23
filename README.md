@@ -79,6 +79,8 @@ The [results](results) directory contains lists for these languages:
   Short passages next to a list may also be lost.
 - The tool tries to skip short notes in square brackets that templates print, such as "[citation needed]".
   This can also remove pronunciation guides and occasional remarks by the author.
+- The tool tries to skip the text that templates print at the end of articles, such as links to portals.
+  Some of it remains, and prose in these templates or a short passage before them may be lost.
 - The tool tries to skip links to Wikidata that templates print at the end of articles, such as "Datos: Q42".
   This can also remove a short passage after the links.
 - The tool tries to skip notices that templates repeat in many articles, such as "You can help Wikipedia by adding to it".
