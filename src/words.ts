@@ -10,6 +10,12 @@ const INVISIBLE = /[\u00AD\u061C\u200E\u200F\u202A-\u202E\u2060\u2066-\u2069\uFE
  */
 const STRESS = /(?<=[аеёиоуыэюяєіїѣ])\u0301/giu
 
+/**
+ * Lowercase "i" with a second dot, which "İ" becomes outside of Turkish and Azerbaijani.
+ * Lithuanian keeps the dot under another mark, as in "vi̇̀lnius".
+ */
+const DOTTED_I = /i\u0307(?!\p{M})/gu
+
 /** Characters allowed in a word, including language-specific punctuation. */
 const WORD = /^[\p{L}\p{M}\u200C-\u200D'\u05F3\u05F4\u00B7-]+$/u
 
@@ -32,11 +38,12 @@ export function createWordSplitter(language: string): SplitWords {
       .replace(INVISIBLE, "")
       .normalize("NFC")
       .replace(STRESS, "")
-      // Without the stress mark, the marks around it may compose a letter.
+      .toLocaleLowerCase(locale)
+      .replace(DOTTED_I, "i")
+      // Removing a mark may let the base letter combine with a remaining mark.
       .normalize("NFC")
       .replace(APOSTROPHES, "'")
       .replace(HYPHENS, "-")
-      .toLocaleLowerCase(locale)
 
     // Unicode breaks words at hyphens, so join the parts of a compound such as "non-profit".
     let compound = ""

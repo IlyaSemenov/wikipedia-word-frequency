@@ -22,6 +22,17 @@ describe("createWordSplitter", () => {
     expect(split("tr", "Isparta İzmir")).toEqual(["ısparta", "izmir"])
   })
 
+  it("lowercases the Turkish İ without a second dot in every language", () => {
+    expect(split("en", "İzmir İZMİR")).toEqual(["izmir", "izmir"])
+    expect(split("de", "I\u0307zmir i\u0307zmir")).toEqual(["izmir", "izmir"])
+    expect(split("lt", "İzmir")).toEqual(["izmir"])
+  })
+
+  it("keeps the dot of the Lithuanian i under another mark", () => {
+    const word = "vi\u0307\u0300lnius"
+    expect(split("lt", "VÌLNIUS VI\u0300LNIUS")).toEqual([word, word])
+  })
+
   it("accepts language codes that are not valid locales", () => {
     expect(split("map-bms", "Kaca Utama")).toEqual(["kaca", "utama"])
   })
