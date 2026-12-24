@@ -1,4 +1,4 @@
-import { findProse, isUnspaced, parseSource, tokenize } from "./prose"
+import { findProse, isUnspaced, type Source, tokenize } from "./prose"
 
 // The thresholds are heuristic; contributing/decisions/generator/notices-learned-from-repetition.md compares some of the alternatives.
 
@@ -60,8 +60,8 @@ export class NoticeFilter {
   }
 
   /** Learn from the rendered text of the next article, and return the text without notices. */
-  remove(text: string, wikitext: string): string {
-    const phrases = findGeneratedPhrases(text, wikitext)
+  remove(text: string, source: Source): string {
+    const phrases = findGeneratedPhrases(text, source)
     this.#learn(phrases)
 
     let result = ""
@@ -100,10 +100,10 @@ export class NoticeFilter {
 }
 
 /** Return candidate phrases in the order of the text, excluding tokens that belong to a sequence matched in the wikitext. */
-function findGeneratedPhrases(text: string, wikitext: string): Phrase[] {
+function findGeneratedPhrases(text: string, source: Source): Phrase[] {
   const tokens = tokenize(text)
   const sizes = isUnspaced(tokens) ? SIZES_WITHOUT_SPACES : SIZES
-  const prose = findProse(tokens, parseSource(wikitext).prose, sizes.match)
+  const prose = findProse(tokens, source.tokens, sizes.match)
   const phrases: Phrase[] = []
   const addPhrase = (first: number, last: number, end = "") => {
     const values = tokens

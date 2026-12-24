@@ -1,4 +1,12 @@
-import { findProse, isUnspaced, parseSource, removeMarkup, type Token, tokenize } from "./prose"
+import {
+  findProse,
+  isUnspaced,
+  removeMarkup,
+  type Source,
+  type Token,
+  tokenize,
+  tokenizeSource,
+} from "./prose"
 
 // The limits are heuristic; contributing/decisions/generator/trailing-templates-located-by-body.md gives the measurements.
 
@@ -44,10 +52,9 @@ const SILENT_LINE =
  * If a template or changed words follow the matched words on their line, the text stays up to the end of the sentence.
  * It is heuristic: it keeps the text if it does not find these places, and it may remove prose that comes from the trailing templates or a short passage before them.
  */
-export function removeTrailingTemplates(text: string, wikitext: string): string {
-  const source = parseSource(wikitext).prose
-  const body = source.slice(0, findTrailingTemplates(source))
-  if (body.length === source.length) {
+export function removeTrailingTemplates(text: string, source: Source): string {
+  const body = source.prose.slice(0, findTrailingTemplates(source.prose))
+  if (body.length === source.prose.length) {
     return text
   }
   const tokens = tokenize(text)
@@ -57,7 +64,7 @@ export function removeTrailingTemplates(text: string, wikitext: string): string 
     return text
   }
   // The phrase may also occur before the end of the body, so the prose after it stays.
-  const prose = findProse(tokens, body, sizes.prose)
+  const prose = findProse(tokens, tokenizeSource(body), sizes.prose)
   let last = tokens.length - 1
   while (last > ending.last && !prose.has(last)) last--
   if (last === tokens.length - 1) {

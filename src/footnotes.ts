@@ -1,8 +1,8 @@
 import {
   findProse,
   isUnspaced,
-  parseSource,
   type Prose,
+  type Source,
   TOKEN,
   type Token,
   tokenize,
@@ -31,14 +31,14 @@ const PROSE_WINDOW_WITHOUT_SPACES = 12
  * Matching token sequences outside `<ref>` tags help identify the surrounding prose, where a list ends.
  * Both searches are heuristic: some footnotes remain, and short text next to a list may be lost.
  */
-export function removeFootnotes(text: string, wikitext: string): string {
-  const { prose: source, footnotes } = parseSource(wikitext)
+export function removeFootnotes(text: string, source: Source): string {
+  const { footnotes } = source
   if (footnotes.length === 0) {
     return text
   }
   const tokens = tokenize(text)
   const size = isUnspaced(tokens) ? PROSE_WINDOW_WITHOUT_SPACES : PROSE_WINDOW
-  const prose = findProse(tokens, source, size)
+  const prose = findProse(tokens, source.tokens, size)
   const anchors = locateFootnotes(text, tokens, prose, footnotes)
 
   let result = ""

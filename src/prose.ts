@@ -16,15 +16,31 @@ export const TOKEN = new RegExp(
 export interface Source {
   /** Wikitext outside of `<ref>` tags. */
   prose: string
+  /** Tokens of the prose. */
+  tokens: SourceTokens
   /** Contents of `<ref>` tags. */
   footnotes: string[]
 }
 
-/** Separate the footnotes of the wikitext from its prose. */
+/** Tokens of a source without markup, numbered to compare their sequences fast. */
+export interface SourceTokens {
+  /** Positive number of each distinct token. */
+  ids: Map<string, number>
+  /** Numbers of the tokens in the order of the source. */
+  sequence: number[]
+}
+
+/**
+ * Separate the footnotes of the wikitext from its prose.
+ *
+ * Parsing takes a large part of the processing time, so parse an article once for all rules.
+ */
 export function parseSource(wikitext: string): Source {
   const source = wikitext.replace(/<!--[\s\S]*?-->/g, "")
+  const prose = source.replace(FOOTNOTE, "")
   return {
-    prose: source.replace(FOOTNOTE, ""),
+    prose,
+    tokens: tokenizeSource(prose),
     // A self-closing tag reuses a named footnote and has no content.
     footnotes: [...source.matchAll(FOOTNOTE)].map(match => match[1]!),
   }
@@ -57,6 +73,21 @@ export function tokenize(text: string): Token[] {
   return tokens
 }
 
+/** Split the source into tokens, leaving out its markup. */
+export function tokenizeSource(source: string): SourceTokens {
+  const ids = new Map<string, number>()
+  const sequence: number[] = []
+  for (const [value] of removeMarkup(source).matchAll(TOKEN)) {
+    let id = ids.get(value)
+    if (id === undefined) {
+      id = ids.size + 1
+      ids.set(value, id)
+    }
+    sequence.push(id)
+  }
+  return { ids, sequence }
+}
+
 /** Tell whether most tokens of the text are single characters of a script without spaces. */
 export function isUnspaced(tokens: Token[]): boolean {
   let characters = 0
@@ -67,20 +98,10 @@ export function isUnspaced(tokens: Token[]): boolean {
 }
 
 /** Find the tokens that belong to sequences of the given size that the source has too. */
-export function findProse(tokens: Token[], source: string, size: number): Prose {
-  const ids = new Map<string, number>()
-  const sourceIds: number[] = []
-  for (const [value] of removeMarkup(source).matchAll(TOKEN)) {
-    let id = ids.get(value)
-    if (id === undefined) {
-      id = ids.size + 1
-      ids.set(value, id)
-    }
-    sourceIds.push(id)
-  }
+export function findProse(tokens: Token[], { ids, sequence }: SourceTokens, size: number): Prose {
   const windows = new Set<number>()
-  for (let index = 0; index + size <= sourceIds.length; index++) {
-    windows.add(hashWindow(sourceIds, index, size))
+  for (let index = 0; index + size <= sequence.length; index++) {
+    windows.add(hashWindow(sequence, index, size))
   }
 
   // Zero stands for a token that the source lacks.
