@@ -1,6 +1,7 @@
 import { removeBracketedNotes } from "./bracketed-notes"
 import { removeCitations } from "./citations"
 import { readArticles } from "./dump"
+import { removeFormulas } from "./formulas"
 import { FrequencyCounter } from "./frequency"
 import { NoticeFilter } from "./notices"
 import { parseSource } from "./prose"
@@ -22,7 +23,10 @@ export async function countFile(path: string): Promise<FrequencyCounter> {
   for await (const { language, text, wikitext } of readArticles(path)) {
     splitWords ??= createWordSplitter(language)
     const source = parseSource(wikitext, finder)
-    let prose = removeCitations(text, source)
+    // Formulas go first, because the other rules may cut off the end of a formula.
+    // The cost is that the end of an article may not be found exactly when the article ends with a formula.
+    let prose = removeFormulas(text)
+    prose = removeCitations(prose, source)
     prose = removeBracketedNotes(prose, wikitext)
     prose = removeTrailingTemplates(prose, source)
     prose = removeWikidataLinks(prose, wikitext)

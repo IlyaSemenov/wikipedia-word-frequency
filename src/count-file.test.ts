@@ -58,6 +58,20 @@ describe("countFile", () => {
     expect(words.sort()).toEqual(["a", "has", "port", "the", "town"])
   })
 
+  it("skips the source code of formulas", async () => {
+    const page = {
+      namespace: 0,
+      page_type: "primary",
+      language: "en",
+      text: "The area is x 2 {\\displaystyle x^{2}} here. It equals 1 2 {\\displaystyle {\\frac {1}{2}}}. Portal of Europe",
+      source_text:
+        "The area is <math>x^2</math> here. It equals <math>\\frac{1}{2}</math>.\n{{Portal}}",
+    }
+    const counter = await countFile(await writeDump(directory.join("dump.bz2"), [page]))
+    const words = counter.getFrequencies(1).map(item => item.word)
+    expect(words.sort()).toEqual(["area", "equals", "here", "is", "it", "the", "x"])
+  })
+
   it("recognizes a template notice that bracketed notes interrupt", async () => {
     const pages = ["when", "who", "where", "why", "how"].map(note => ({
       namespace: 0,
