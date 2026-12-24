@@ -4,6 +4,12 @@ const HYPHENS = /[\u2010\u2011]/g
 /** Soft hyphens, word joiners, and marks of text direction, which do not separate words. */
 const INVISIBLE = /[\u00AD\u061C\u200E\u200F\u202A-\u202E\u2060\u2066-\u2069\uFEFF]/g
 
+/**
+ * Stress mark on a vowel of Russian, Ukrainian, or Belarusian, as in "алекса́ндр".
+ * On a consonant, an acute accent may belong to the letter, as in the Macedonian "ќ" and the Montenegrin "с́".
+ */
+const STRESS = /(?<=[аеёиоуыэюяєіїѣ])\u0301/giu
+
 /** Characters allowed in a word, including language-specific punctuation. */
 const WORD = /^[\p{L}\p{M}\u200C-\u200D'\u05F3\u05F4\u00B7-]+$/u
 
@@ -23,10 +29,13 @@ export function createWordSplitter(language: string): SplitWords {
 
   return function* splitWords(text) {
     const normalized = text
+      .replace(INVISIBLE, "")
+      .normalize("NFC")
+      .replace(STRESS, "")
+      // Without the stress mark, the marks around it may compose a letter.
       .normalize("NFC")
       .replace(APOSTROPHES, "'")
       .replace(HYPHENS, "-")
-      .replace(INVISIBLE, "")
       .toLocaleLowerCase(locale)
 
     // Unicode breaks words at hyphens, so join the parts of a compound such as "non-profit".

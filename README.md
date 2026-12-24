@@ -87,7 +87,8 @@ They were made by an earlier version of the tool and have a different format and
 - Words are split by the Unicode rules for the language, including languages without spaces, such as Chinese and Japanese.
 - Compounds with hyphens (`non-profit`) and words with apostrophes (`don't`) count as one word.
 - Words with digits, including superscript ones (`km²`), are skipped.
-- A word with a stress mark, as in Russian and Ukrainian articles, is counted separately from the same word without it.
+- Stress marks on the vowels of Russian, Ukrainian, and Belarusian words are removed: `алекса́ндр` counts as `александр`.
+  The lists of December 20, 2026 count a word with a stress mark separately.
 - The tool tries to skip the source code of formulas, such as `{\displaystyle x^{2}}`.
   Some of its commands may remain, and letters of the symbols in a formula may be counted.
   The lists of December 20, 2026 still contain words of this code, such as `displaystyle`.

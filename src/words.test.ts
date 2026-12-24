@@ -78,6 +78,35 @@ describe("createWordSplitter", () => {
 
   it("composes equivalent characters", () => {
     expect(split("fr", "e\u0301te\u0301")).toEqual(["\u00E9t\u00E9"])
+    expect(split("ru", "и\u0306од")).toEqual(["йод"])
+  })
+
+  describe("stress marks", () => {
+    it("removes the stress marks of Cyrillic words", () => {
+      expect(split("ru", "Алекса\u0301ндр О\u0301льга")).toEqual(["александр", "ольга"])
+      expect(split("uk", "Украї\u0301на")).toEqual(["україна"])
+      expect(split("en", "Алекса\u0301ндр")).toEqual(["александр"])
+    })
+
+    it("removes a stress mark next to other marks", () => {
+      expect(split("ru", "все\u0308\u0301 все\u0301\u0308")).toEqual(["всё", "всё"])
+      expect(split("ru", "Алекса\u200E\u0301ндр")).toEqual(["александр"])
+    })
+
+    it("treats equivalent characters alike", () => {
+      expect(split("ru", "Алекса\u0341ндр")).toEqual(["александр"])
+      expect(split("mrj", "ӓ\u0301вӓ а\u0308\u0301вӓ")).toEqual(["ӓ\u0301вӓ", "ӓ\u0301вӓ"])
+    })
+
+    it("keeps accents that belong to Cyrillic letters", () => {
+      expect(split("mk", "нок\u0301 Г\u0301орѓи")).toEqual(["ноќ", "ѓорѓи"])
+      expect(split("sr", "С\u0301утра из\u0301ео")).toEqual(["с\u0301утра", "из\u0301ео"])
+    })
+
+    it("keeps accents of other scripts", () => {
+      expect(split("vi", "tiếng")).toEqual(["tiếng"])
+      expect(split("ln", "lɛlɔ\u0301")).toEqual(["lɛlɔ\u0301"])
+    })
   })
 
   it("removes soft hyphens and marks of text direction", () => {
