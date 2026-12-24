@@ -42,7 +42,7 @@ const TEMPLATE = "\u{FFFC}"
  * Line that may stand between trailing templates and prints nothing by itself: a heading, categories, a switch such as `__NOTOC__`, or the place of footnotes.
  * A link with a leading colon, such as `[[:Category:Rivers]]`, is visible.
  */
-const SILENT_LINE =
+export const SILENT_LINE =
   /^(?:=+[^=]+=+|(?:\s*\[\[(?!\s*:)[^[\]]*:[^[\]]*\]\])+|__\p{L}+__|(?:<\/?references\b[^<>]*>\s*)+)$/u
 
 /**
@@ -124,7 +124,7 @@ interface Ending {
 
 /** Find the last phrase of the body that the text contains, skipping a few tokens that rendering may have changed. */
 function findEnding(tokens: Token[], body: string, size: number): Ending | undefined {
-  const source = removeMarkup(replaceTemplates(body.slice(-MAX_ENDING)))
+  const source = removeMarkup(replaceTemplates(body.slice(-MAX_ENDING), TEMPLATE))
   const words = tokenize(source)
   for (let end = words.length; end >= size && words.length - end <= MAX_SKIPPED; end--) {
     const phrase = words.slice(end - size, end)
@@ -139,13 +139,24 @@ function findEnding(tokens: Token[], body: string, size: number): Ending | undef
   return undefined
 }
 
-/** Replace every template, including nested ones, with a single character. */
-function replaceTemplates(wikitext: string): string {
-  let result = wikitext
-  let previous: string
-  do {
-    previous = result
-    result = result.replace(/\{\{[^{}]*\}\}/g, TEMPLATE)
-  } while (result !== previous)
-  return result
+/** Replace every template, including nested ones, with the given text; braces without a pair stay. */
+export function replaceTemplates(wikitext: string, replacement: string): string {
+  const parts: string[] = []
+  // Numbers of the parts where the open templates start.
+  const starts: number[] = []
+  let position = 0
+  for (const { 0: braces, index } of wikitext.matchAll(/\{\{|\}\}/g)) {
+    parts.push(wikitext.slice(position, index))
+    position = index + braces.length
+    if (braces === "{{") {
+      starts.push(parts.length)
+      parts.push(braces)
+    } else if (starts.length > 0) {
+      parts.length = starts.pop()!
+      parts.push(replacement)
+    } else {
+      parts.push(braces)
+    }
+  }
+  return parts.join("") + wikitext.slice(position)
 }

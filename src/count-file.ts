@@ -1,9 +1,10 @@
 import { removeBracketedNotes } from "./bracketed-notes"
+import { removeCitations } from "./citations"
 import { readArticles } from "./dump"
-import { removeFootnotes } from "./footnotes"
 import { FrequencyCounter } from "./frequency"
 import { NoticeFilter } from "./notices"
 import { parseSource } from "./prose"
+import { ReferenceSectionFinder } from "./reference-sections"
 import { removeTrailingTemplates } from "./trailing-templates"
 import { removeWikidataLinks } from "./wikidata-links"
 import { createWordSplitter, type SplitWords } from "./words"
@@ -15,12 +16,13 @@ import { createWordSplitter, type SplitWords } from "./words"
  */
 export async function countFile(path: string): Promise<FrequencyCounter> {
   const counter = new FrequencyCounter()
+  const finder = new ReferenceSectionFinder()
   const notices = new NoticeFilter()
   let splitWords: SplitWords | undefined
   for await (const { language, text, wikitext } of readArticles(path)) {
     splitWords ??= createWordSplitter(language)
-    const source = parseSource(wikitext)
-    let prose = removeFootnotes(text, source)
+    const source = parseSource(wikitext, finder)
+    let prose = removeCitations(text, source)
     prose = removeBracketedNotes(prose, wikitext)
     prose = removeTrailingTemplates(prose, source)
     prose = removeWikidataLinks(prose, wikitext)

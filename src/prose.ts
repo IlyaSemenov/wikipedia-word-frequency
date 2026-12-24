@@ -1,5 +1,7 @@
 // Matching of the rendered text of an article with its wikitext.
 
+import type { ReferenceSectionFinder } from "./reference-sections"
+
 const FOOTNOTE = /<ref(?:\s[^<>]*?)?(?<!\/)>([\s\S]*?)<\/ref\s*>/gi
 
 /** Characters of scripts without spaces. */
@@ -12,14 +14,14 @@ export const TOKEN = new RegExp(
   "gv",
 )
 
-/** Wikitext of an article without comments, split into its prose and its footnotes. */
+/** Wikitext of an article without comments, split into its prose and its citations. */
 export interface Source {
-  /** Wikitext outside of `<ref>` tags. */
+  /** Wikitext outside of `<ref>` tags, with an empty template in place of every item of a reference section. */
   prose: string
   /** Tokens of the prose. */
   tokens: SourceTokens
-  /** Contents of `<ref>` tags. */
-  footnotes: string[]
+  /** Contents of `<ref>` tags, and items of reference sections. */
+  citations: string[]
 }
 
 /** Tokens of a source without markup, numbered to compare their sequences fast. */
@@ -31,18 +33,21 @@ export interface SourceTokens {
 }
 
 /**
- * Separate the footnotes of the wikitext from its prose.
+ * Separate the citations of the wikitext from its prose.
  *
+ * Without a finder, the items of reference sections stay in the prose.
  * Parsing takes a large part of the processing time, so parse an article once for all rules.
  */
-export function parseSource(wikitext: string): Source {
+export function parseSource(wikitext: string, finder?: ReferenceSectionFinder): Source {
   const source = wikitext.replace(/<!--[\s\S]*?-->/g, "")
-  const prose = source.replace(FOOTNOTE, "")
+  // A self-closing tag reuses a named footnote and has no content.
+  const footnotes = [...source.matchAll(FOOTNOTE)].map(match => match[1]!)
+  const body = source.replace(FOOTNOTE, "")
+  const { prose, references } = finder?.split(body) ?? { prose: body, references: [] }
   return {
     prose,
     tokens: tokenizeSource(prose),
-    // A self-closing tag reuses a named footnote and has no content.
-    footnotes: [...source.matchAll(FOOTNOTE)].map(match => match[1]!),
+    citations: [...footnotes, ...references],
   }
 }
 
@@ -53,7 +58,7 @@ export interface Token {
   end: number
 }
 
-/** Tokens of the rendered text that the wikitext contains outside of footnotes. */
+/** Tokens of the rendered text that the source contains. */
 export interface Prose {
   /** Number of consecutive tokens that identify prose. */
   size: number

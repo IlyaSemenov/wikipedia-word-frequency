@@ -72,9 +72,10 @@ They were made by an earlier version of the tool and have a different format and
 
 - The [search index dumps](https://dumps.wikimedia.org/other/cirrus_search_index/) of Wikimedia contain both the rendered text and the wikitext of articles.
   Words are counted in the rendered text, which does not include section headings, tables, and image captions.
-- The tool compares the rendered text with the wikitext to identify and remove lists of footnotes.
-  Some footnotes, bibliographies, and external links remain, which inflates the counts of words such as `retrieved` and `isbn`.
+- The tool compares the rendered text with the wikitext to identify and remove footnotes, bibliographies, and external links.
+  Some of them remain, as do many lists of works by the subject of an article, which inflates the counts of words such as `retrieved` and `isbn`.
   Short passages next to a list may also be lost.
+  The lists of December 20, 2026 still contain bibliographies and external links.
 - The tool tries to skip short notes in square brackets that templates print, such as "[citation needed]".
   This can also remove pronunciation guides and occasional remarks by the author.
 - The tool tries to skip the text that templates print at the end of articles, such as links to portals.

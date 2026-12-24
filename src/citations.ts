@@ -8,13 +8,13 @@ import {
   tokenize,
 } from "./prose"
 
-/** Longest distance in characters between two located footnotes of one list. */
+/** Longest distance in characters between two located citations of one list. */
 const MAX_GAP = 1500
 
-/** Maximum distance in characters to search for trailing footnote text. */
+/** Maximum distance in characters to search for trailing citation text. */
 const MAX_TAIL = 250
 
-/** Shortest fragment of a footnote that identifies it in the rendered text. */
+/** Shortest fragment of a citation that identifies it in the rendered text. */
 const MIN_FRAGMENT = 10
 
 /** Number of consecutive tokens that identify prose. */
@@ -24,22 +24,22 @@ const PROSE_WINDOW = 5
 const PROSE_WINDOW_WITHOUT_SPACES = 12
 
 /**
- * Remove the lists of footnotes from the rendered text of an article.
+ * Remove the footnotes, bibliographies, and external links from the rendered text of an article.
  *
- * The rendered text has no markers around footnotes, but it lists them together, away from the prose that cites them.
- * The function finds them by the fragments of `<ref>` tags that rendering keeps verbatim, such as titles of cited works, so it does not depend on the language of the wiki.
- * Matching token sequences outside `<ref>` tags help identify the surrounding prose, where a list ends.
- * Both searches are heuristic: some footnotes remain, and short text next to a list may be lost.
+ * The rendered text has no markers around them, but it lists them together, away from the prose that cites them.
+ * The function finds them by the fragments of citations that rendering keeps verbatim, such as titles of cited works, so it does not depend on the language of the wiki.
+ * Matching token sequences in the rest of the wikitext help identify the surrounding prose, where a list ends.
+ * Both searches are heuristic: some citations remain, and short text next to a list may be lost.
  */
-export function removeFootnotes(text: string, source: Source): string {
-  const { footnotes } = source
-  if (footnotes.length === 0) {
+export function removeCitations(text: string, source: Source): string {
+  const { citations } = source
+  if (citations.length === 0) {
     return text
   }
   const tokens = tokenize(text)
   const size = isUnspaced(tokens) ? PROSE_WINDOW_WITHOUT_SPACES : PROSE_WINDOW
   const prose = findProse(tokens, source.tokens, size)
-  const anchors = locateFootnotes(text, tokens, prose, footnotes)
+  const anchors = locateCitations(text, tokens, prose, citations)
 
   let result = ""
   let position = 0
@@ -56,35 +56,35 @@ interface Range {
   last: number
 }
 
-/** Fragment of a footnote found in the rendered text. */
+/** Fragment of a citation found in the rendered text. */
 interface Anchor extends Range {
-  /** Tokens of the footnote source. */
+  /** Tokens of the citation source. */
   words: Set<string>
 }
 
-/** Return the parts of a footnote that rendering may keep verbatim, the longest first. */
-function splitIntoFragments(footnote: string): string[] {
-  return footnote
+/** Return the parts of a citation that rendering may keep verbatim, the longest first. */
+function splitIntoFragments(citation: string): string[] {
+  return citation
     .replace(/https?:\/\/[^\s|\]}]+/g, "|")
-    .split(/\[\[|\]\]|\{\{|\}\}|[[\]|=\n]|'{2,}|<[^>]*>|&[a-z]+;/)
+    .split(/\[\[|\]\]|\{\{|\}\}|[[\]|=\n]|'{2,}|<[^<>]*>|&[a-z]+;/)
     .map(fragment => fragment.trim())
     .filter(fragment => fragment.length >= MIN_FRAGMENT && /\p{L}/u.test(fragment))
     .sort((a, b) => b.length - a.length)
 }
 
-/** Return the located footnotes in the order of the text. */
-function locateFootnotes(
+/** Return the located citations in the order of the text. */
+function locateCitations(
   text: string,
   tokens: Token[],
   prose: Prose,
-  footnotes: string[],
+  citations: string[],
 ): Anchor[] {
   const anchors: Anchor[] = []
-  for (const footnote of footnotes) {
-    for (const fragment of splitIntoFragments(footnote)) {
+  for (const citation of citations) {
+    for (const fragment of splitIntoFragments(citation)) {
       const range = locateFragment(text, tokens, prose, fragment)
       if (range) {
-        anchors.push({ ...range, words: new Set(footnote.match(TOKEN)) })
+        anchors.push({ ...range, words: new Set(citation.match(TOKEN)) })
         break
       }
     }
@@ -127,7 +127,7 @@ function findToken(tokens: Token[], position: number): number {
   return low
 }
 
-/** Join the located footnotes into lists. */
+/** Join the located citations into lists. */
 function findRanges(tokens: Token[], prose: Prose, anchors: Anchor[]): Range[] {
   const ranges: Range[] = []
   let previous: Anchor | undefined
@@ -152,12 +152,12 @@ function findRanges(tokens: Token[], prose: Prose, anchors: Anchor[]): Range[] {
   return ranges
 }
 
-/** Determine whether two anchors belong to the same footnote list. */
+/** Determine whether two anchors belong to the same citation list. */
 function isSameList(tokens: Token[], prose: Prose, last: number, next: number): boolean {
   if (tokens[next]!.start - tokens[last]!.end > MAX_GAP) {
     return false
   }
-  // Footnotes may share a short phrase with prose by chance.
+  // Citations may share a short phrase with prose by chance.
   let run = 0
   for (let index = last + 1; index < next; index++) {
     run = prose.has(index) ? run + 1 : 0
@@ -168,7 +168,7 @@ function isSameList(tokens: Token[], prose: Prose, last: number, next: number): 
   return true
 }
 
-/** Return the first token of the footnote, whose authors and date may precede the located fragment. */
+/** Return the first token of the citation, whose authors and date may precede the located fragment. */
 function extendBackward(
   tokens: Token[],
   prose: Prose,
@@ -182,7 +182,7 @@ function extendBackward(
   return result
 }
 
-/** Return the last token of the footnote, whose publisher and dates may follow the located fragment. */
+/** Return the last token of the citation, whose publisher and dates may follow the located fragment. */
 function extendForward(
   tokens: Token[],
   prose: Prose,
@@ -193,7 +193,7 @@ function extendForward(
   let result = last
   for (let index = last + 1; index < limit; index++) {
     if (prose.has(index)) {
-      // Rendering adds words that the footnote source lacks, such as "Retrieved".
+      // Rendering adds words that the citation source lacks, such as "Retrieved".
       return index - 1
     }
     if (tokens[index]!.end - tokens[last]!.end > MAX_TAIL) {

@@ -1,7 +1,7 @@
 # Footnotes located by their source
 
 The rendered text contains lists of footnotes without any markers, and they are a large part of it: about 28% of the text in a sample of `enwiki`, where `retrieved` was among the ten most used words.
-`src/footnotes.ts` finds the lists by the fragments of `<ref>` tags that rendering keeps verbatim, such as titles, and ends a list where the text matches the wikitext outside of `<ref>`.
+`src/citations.ts` finds the lists by the fragments of `<ref>` tags that rendering keeps verbatim, such as titles, and ends a list where the text matches the prose that remains in the wikitext without citations.
 
 What it gives:
 
@@ -13,7 +13,7 @@ What it costs:
 
 - It is a heuristic with thresholds, and the most complex part of the generator.
 - It takes about as much time as splitting the text into words.
-- Footnotes made by templates without `<ref>` remain, and so do citations in other sections.
+- Footnotes made by templates without `<ref>` remain outside of [reference sections](reference-sections-found-by-content.md).
 
 The alternatives:
 

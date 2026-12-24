@@ -38,6 +38,26 @@ describe("countFile", () => {
     expect(words.sort()).toEqual(["a", "city", "has", "port", "the", "town"])
   })
 
+  it("skips bibliographies and external links", async () => {
+    const page = { namespace: 0, page_type: "primary", language: "en" }
+    const path = await writeDump(directory.join("dump.bz2"), [
+      {
+        ...page,
+        text: "The town has a port. Smith, History of the docks, ISBN 0-691-12219-9.",
+        source_text:
+          "The town has a port.\n== Bibliography ==\n* Smith, ''History of the docks'', ISBN 0-691-12219-9.\n",
+      },
+      {
+        ...page,
+        // The wikitext has no fragment of the printed link.
+        text: "The town has a port. Official website",
+        source_text: "The town has a port.\n== External links ==\n* {{Site|https://example.com}}\n",
+      },
+    ])
+    const words = (await countFile(path)).getFrequencies(1).map(item => item.word)
+    expect(words.sort()).toEqual(["a", "has", "port", "the", "town"])
+  })
+
   it("recognizes a template notice that bracketed notes interrupt", async () => {
     const pages = ["when", "who", "where", "why", "how"].map(note => ({
       namespace: 0,
