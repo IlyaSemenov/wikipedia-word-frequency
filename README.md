@@ -42,7 +42,7 @@ The result is a tab-separated file with a header, sorted by the number of uses:
 Ready-made lists are published as [releases](https://github.com/IlyaSemenov/wikipedia-word-frequency/releases).
 Each release is named after the date of the dumps.
 
-The latest lists are made from the dumps of December 20, 2026:
+The latest lists are made from the dumps of December 27, 2026:
 
 - [Afrikaans](https://github.com/IlyaSemenov/wikipedia-word-frequency/releases/latest/download/afwiki.tsv)
 - [Arabic](https://github.com/IlyaSemenov/wikipedia-word-frequency/releases/latest/download/arwiki.tsv)
@@ -75,7 +75,6 @@ They were made by an earlier version of the tool and have a different format and
 - The tool compares the rendered text with the wikitext to identify and remove footnotes, bibliographies, and external links.
   Some of them remain, as do many lists of works by the subject of an article, which inflates the counts of words such as `retrieved` and `isbn`.
   Short passages next to a list may also be lost.
-  The lists of December 20, 2026 still contain bibliographies and external links.
 - The tool tries to skip short notes in square brackets that templates print, such as "[citation needed]".
   This can also remove pronunciation guides and occasional remarks by the author.
 - The tool tries to skip the text that templates print at the end of articles, such as links to portals.
@@ -88,9 +87,6 @@ They were made by an earlier version of the tool and have a different format and
 - Compounds with hyphens (`non-profit`) and words with apostrophes (`don't`) count as one word.
 - Words with digits, including superscript ones (`km²`), are skipped.
 - The Turkish letter `İ` becomes `i` in every language: `İzmir` counts as `izmir`.
-  The lists of December 20, 2026 count such a word separately, with a second dot over `i`.
 - Stress marks on the vowels of Russian, Ukrainian, and Belarusian words are removed: `алекса́ндр` counts as `александр`.
-  The lists of December 20, 2026 count a word with a stress mark separately.
 - The tool tries to skip the source code of formulas, such as `{\displaystyle x^{2}}`.
   Some of its commands may remain, and letters of the symbols in a formula may be counted.
-  The lists of December 20, 2026 still contain words of this code, such as `displaystyle`.
